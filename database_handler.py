@@ -33,15 +33,15 @@ class DatabaseHandler:
         with sqlite3.connect(self.db_path) as db:
             db.executescript(schema)
 
-    def add_member(self, guild_id, discord_id, aoe2_profile_id):
+    def add_member(self, guild_id, discord_id, aoe2_profile_id, privileged_addition=False):
         try:
             with sqlite3.connect(self.db_path) as db:
                 db.execute(
                     """
-                    INSERT INTO members (guild_id, discord_id, aoe2_profile_id)
-                    VALUES (?, ?, ?)
+                    INSERT INTO members (guild_id, discord_id, aoe2_profile_id, privileged_addition)
+                    VALUES (?, ?, ?, ?)
                     """,
-                    (guild_id, discord_id, aoe2_profile_id),
+                    (guild_id, discord_id, aoe2_profile_id, privileged_addition),
                 )
 
             return True
@@ -65,15 +65,24 @@ class DatabaseHandler:
 
         return members
 
-    def remove_member(self, guild_id, discord_id, aoe2_profile_id):
+    def remove_member(self, guild_id, discord_id, aoe2_profile_id, remove_privileged_addition=False):
         with sqlite3.connect(self.db_path) as db:
-            cursor = db.execute(
-                """
-                DELETE FROM members
-                WHERE guild_id = ? AND discord_id = ? AND aoe2_profile_id = ?
-                """,
-                (guild_id, discord_id, aoe2_profile_id),
-            )
+            if remove_privileged_addition:
+                cursor = db.execute(
+                    """
+                    DELETE FROM members
+                    WHERE guild_id = ? AND discord_id = ? AND aoe2_profile_id = ?
+                    """,
+                    (guild_id, discord_id, aoe2_profile_id),
+                )
+            else:
+                cursor = db.execute(
+                    """
+                    DELETE FROM members
+                    WHERE guild_id = ? AND discord_id = ? AND aoe2_profile_id = ? AND privileged_addition = False
+                    """,
+                    (guild_id, discord_id, aoe2_profile_id),
+                )
 
         if cursor.rowcount > 0:
             return True

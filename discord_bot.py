@@ -252,7 +252,7 @@ async def register(
     name="members",
     description="Show registered AoE2 accounts"
 )
-@app_commands.checks.has_permissions(administrator=True)
+@app_commands.checks.has_role('PK99 AoE2 Bot')
 async def members(interaction: discord.Interaction):
     await interaction.response.defer()
 
@@ -317,7 +317,7 @@ async def unregister(
     user="Discord member to register",
     profile_id="AoE2 Companion profile ID"
 )
-@app_commands.checks.has_permissions(administrator=True)
+@app_commands.checks.has_role('PK99 AoE2 Bot')
 async def privileged_register(
         interaction: discord.Interaction,
         user: discord.Member,
@@ -327,6 +327,7 @@ async def privileged_register(
         interaction.guild.id,
         user.id,
         profile_id,
+        privileged_addition = True,
     )
 
     if success:
@@ -348,7 +349,7 @@ async def privileged_register(
     user="Discord member to unregister",
     profile_id="AoE2 Companion profile ID"
 )
-@app_commands.checks.has_permissions(administrator=True)
+@app_commands.checks.has_role('PK99 AoE2 Bot')
 async def privileged_unregister(
         interaction: discord.Interaction,
         user: discord.Member,
@@ -358,6 +359,7 @@ async def privileged_unregister(
         interaction.guild.id,
         user.id,
         profile_id,
+        remove_privileged_addition = True,
     )
 
     if success:
@@ -375,7 +377,7 @@ async def privileged_unregister(
     name="set_spectate_channel",
     description="Set this channel for spectate messages"
 )
-@app_commands.checks.has_permissions(administrator=True)
+@app_commands.checks.has_role('PK99 AoE2 Bot')
 async def set_spectate_channel(interaction: discord.Interaction):
     guild_id = interaction.guild.id
     channel_id = interaction.channel.id
@@ -393,7 +395,7 @@ async def set_spectate_channel(interaction: discord.Interaction):
     name="set_lobby_channel",
     description="Set this channel for lobby messages"
 )
-@app_commands.checks.has_permissions(administrator=True)
+@app_commands.checks.has_role('PK99 AoE2 Bot')
 async def set_lobby_channel(interaction: discord.Interaction):
     guild_id = interaction.guild.id
     channel_id = interaction.channel.id
