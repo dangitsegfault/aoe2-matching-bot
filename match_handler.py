@@ -241,6 +241,18 @@ class MatchHandler:
                 await self.send_new_match_message (match_id, match_data)
                 match_pointer["update-messages"] = False
 
+    async def process_pending_match_updates (self):
+        while True:
+            for match_id, match_data in self.matches.items():
+                data = match_data.get ("data", {})
+                needs_update = match_data.get("update-messages", False)
+                messages = match_data.get("messages", {})
+
+                if messages and needs_update:
+                    await update_match_message (match_id, match_data)
+
+            await asyncio.sleep(10)
+
     async def send_new_match_message (self, match_id, match_data):
         guild_ids = set()
 

@@ -32,6 +32,7 @@ async def main():
         match_finished_websocket_handler.run(),
         queueing_websocket_handler.run(),
         lobbies_websocket_handler.run(),
+        match_handler.process_pending_match_updates(),
         # lobby_handler.print_interested_lobbies(),
         bot.start(BOT_TOKEN),
     )
