@@ -9,22 +9,7 @@ class DatabaseHandler:
     def __init__(self, db_path=""):
         self.db_path = Path(db_path)
 
-    def check_integrity(self):
-        if not self.db_path.exists():
-            self.create_new ()
-
-        try:
-            with sqlite3.connect(self.db_path) as db:
-                result = db.execute(
-                    "PRAGMA integrity_check;"
-                ).fetchone()[0]
-
-                return result == "ok"
-
-        except sqlite3.DatabaseError:
-            return False        
-
-    def create_new(self):
+    def initialize(self):
         self.db_path.parent.mkdir(parents=True, exist_ok=True)
 
         schema_path = Path(__file__).parent / "schema.sql"
@@ -32,6 +17,13 @@ class DatabaseHandler:
 
         with sqlite3.connect(self.db_path) as db:
             db.executescript(schema)
+
+            result = db.execute(
+                "PRAGMA integrity_check;"
+            ).fetchone()[0]
+
+            if result != "ok":
+                raise sqlite3.DatabaseError(result)
 
     def add_member(self, guild_id, discord_id, aoe2_profile_id, privileged_addition=False):
         try:
@@ -182,4 +174,4 @@ class DatabaseHandler:
         return {row[0] for row in rows}
 
 db = DatabaseHandler(DB_FILE_PATH)
-db.check_integrity()
+db.initialize()
